@@ -103,7 +103,7 @@ export const serviceArea = {
   /** Confirmed by Dan 2026-12-01. */
   counties: ['Monroe', 'Ontario', 'Wayne'],
   cities: ['Rochester', 'Greece', 'Irondequoit', 'Gates', 'Henrietta', 'Brighton', 'Webster', 'Fairport', 'Pittsford', 'Victor'],
-  propertyTypes: ['Single-family homes', 'Two-family homes', 'Condos', 'Townhomes'],
+  propertyTypes: ['Single-family homes', 'Multi-family homes', 'Condos', 'Townhomes'],
   /** Example towns per county for the "Where we buy" section (we buy throughout each county). */
   citiesByCounty: [
     { county: 'Monroe', cities: ['Rochester', 'Greece', 'Irondequoit', 'Gates', 'Henrietta', 'Brighton', 'Webster', 'Fairport', 'Pittsford', 'Chili', 'Penfield'] },

@@ -97,7 +97,7 @@ Pricing an as-is house in Rochester requires a different approach than pricing a
 - **Holding Costs:** Ongoing expenses like taxes, insurance, utilities.
 - **Buyer Risk:** The more uncertainty, the lower the offer may be.
 
-At iBuy585, we’re transparent about how we calculate our offers. We’ll even show you comparable sales and estimated repair costs so you understand how we arrive at the final number.
+At iBuy585, we walk you through the numbers, so you understand how we arrived at our offer.
 
 ## Advantages of Selling As-Is to iBuy585
 - **No Repairs or Cleaning Needed**

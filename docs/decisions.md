@@ -6,7 +6,8 @@
 - [x] Core pages, 7 New York situation pages, 9 town pages, 5 migrated blog posts, redirects (22 old URLs pass).
 - [x] GitHub repo danbme-agents/ibuy585; preview live at https://ibuy585.danbme.workers.dev (2026-12-01): 37 sitemap pages 200, 22 old URLs OK, noindex header.
 - [x] RESIMPLI_API_KEY secret added; test lead "585 Test Ave" arrived in REsimpli (New Leads, Primary Market, Website) 2026-12-01.
-- [ ] Content sign-off (Claude Docs "iBuy585 Content Sign-Off"), launch (DNS at GoDaddy -> Cloudflare).
+- [x] Content sign-off 2026-12-01 (Claude Docs "iBuy585 Content Sign-Off"): all approved; removed the "we'll show you comparable sales and repair costs" promise; property type "multi-family homes". Dan confirmed the NY RPL 265-a item.
+- [ ] Launch: ibuy585.com DNS from GoDaddy to Cloudflare, connect domain, www rule, live check.
 
 ## Decided (Dan's answers in the rebuild plan, 2026-12-01)
 | Date | Decision |
@@ -20,7 +21,7 @@
 | 2026-12-01 | Google Business Profile Place ID ChIJp_mDkO_N1okRI8C9ppcGidk (from the Elfsight widget f76b7c45-…-589486789ac0). Rating hidden until the daily updater fetches it (needs GOOGLE_PLACES_API_KEY in this repo). |
 | 2026-12-01 | REsimpli: campaign "ROC Website", market "Primary Market", pipeline Active Leads → New Leads (IDs in worker/resimpli.ts). |
 | 2026-12-01 | Tracking kept: GA4 G-GM3NWPPPQJ + G-VB8YQR88FT, Google Ads AW-16462490680 (lead label NZ6fCKiEhZMZELjY9qk9), Meta pixels 1052260556950847 + 2953270301510851. GTM-5C3JNR7S dropped (gtag loads the same tags directly; Dan OK'd). |
-| 2026-12-01 | New family photo (Dan, 2026-12-01). 3 Rochester case studies published, anonymized, on Dan's instruction (East Irondequoit vacant house, Rochester 1900s home with old mortgage, Plymouth-Exchange two-family). Two-family homes added to property types. |
+| 2026-12-01 | New family photo (Dan, 2026-12-01). 3 Rochester case studies published, anonymized, on Dan's instruction (East Irondequoit vacant house, Rochester 1900s home with old mortgage, Plymouth-Exchange two-family). Multi-family homes added to property types (Dan's wording). |
 | 2026-12-01 | No chat. YouTube landing pages redirect to /my-offer/ (no YouTube ads running). Store plugin pages redirect home. |
 
 ## Open
