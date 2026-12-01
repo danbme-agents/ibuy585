@@ -8,7 +8,8 @@
 - [x] RESIMPLI_API_KEY secret added; test lead "585 Test Ave" arrived in REsimpli (New Leads, Primary Market, Website) 2026-12-01.
 - [x] Content sign-off 2026-12-01 (Claude Docs "iBuy585 Content Sign-Off"): all approved; removed the "we'll show you comparable sales and repair costs" promise; property type "multi-family homes". Dan confirmed the NY RPL 265-a item.
 - [x] DNS moved to Cloudflare 2026-12-01 (registry NS dion/julissa.ns.cloudflare.com; registrar stays GoDaddy). Records copied: 5 Google MX, SPF simplified to `v=spf1 include:_spf.google.com ~all` (was a GoDaddy SPF helper), 2 google-site-verification, one other TXT; _domainconnect removed; A/www left DNS-only to GoDaddy hosting until launch.
-- [ ] Launch: connect domain to the ibuy585 Worker, www rule, live check (Dan's go-ahead).
+- [x] LAUNCHED 2026-12-01 on https://ibuy585.com (Dan connected the domain to the Worker; www -> root Redirect Rule keeps query strings). Live check: all sitemap pages and 22 old URLs OK, indexable, tracking IDs present, Text links on, MX/SPF on Google. Some requests still reached the old GoDaddy WordPress (Apache) through stale DNS caches right after the switch; clears within 1–2 days.
+- [ ] After launch: submit sitemap in Search Console; GOOGLE_PLACES_API_KEY repo secret (rating badge); delete REsimpli test lead (585 Test Ave); cancel GoDaddy hosting after 2–4 weeks (keep domain + Google email); optional DKIM in Google Workspace.
 
 ## Decided (Dan's answers in the rebuild plan, 2026-12-01)
 | Date | Decision |
