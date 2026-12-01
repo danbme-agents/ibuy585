@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ComparisonTable from '../components/ComparisonTable.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company } from '../data/company';
+
+const cashFits = [
+  'The house needs repairs or updates you don’t want to pay for',
+  'You need to sell on a specific timeline, fast or later',
+  'You’d rather avoid showings, open houses, and strangers walking through',
+  'The house is full of belongings you don’t want to sort',
+  'You want certainty: no buyer financing to fall through',
+  'There are tenants, liens, code violations, or other complications',
+];
+
+const listingFits = [
+  'The house is updated, move-in ready, and in a high-demand area',
+  'You have time to prepare the house and wait for the right buyer',
+  'You’re comfortable with repairs requested after inspection',
+  'Getting the highest possible price matters more than speed or convenience',
+];
+---
+
+<Base
+  title="Cash Offer vs. Listing With an Agent | Rochester NY"
+  description="Compare selling your Rochester house for cash with listing it with an agent: repairs, showings, commissions, closing costs, timelines, and certainty."
+>
+  <PageHeader
+    title="Cash offer vs. listing with an agent"
+    intro="Both are good options for different situations. Here’s an honest look at how they compare so you can choose what’s right for you."
+    crumbs={[{ label: 'Compare Options' }]}
+  />
+
+  <section class="section">
+    <div class="container-site">
+      <h2 class="text-3xl sm:text-4xl">Side by side</h2>
+      <div class="mt-8"><ComparisonTable /></div>
+    </div>
+  </section>
+
+  <section class="section bg-sand">
+    <div class="container-site grid gap-8 md:grid-cols-2">
+      <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+        <h2 class="text-2xl">A cash offer usually makes sense when…</h2>
+        <ul class="mt-6 space-y-3 text-muted">
+          {cashFits.map((c) => <li class="flex gap-3"><span aria-hidden="true" class="text-sky-500">✓</span>{c}</li>)}
+        </ul>
+      </div>
+      <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+        <h2 class="text-2xl">Listing may be the better choice when…</h2>
+        <ul class="mt-6 space-y-3 text-muted">
+          {listingFits.map((c) => <li class="flex gap-3"><span aria-hidden="true" class="text-sky-500">✓</span>{c}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site max-w-3xl">
+      <h2 class="text-3xl sm:text-4xl">Not sure which is right for you?</h2>
+      <p class="mt-4 text-lg text-muted">
+        Request an offer and compare it with what you’d expect from listing. We’ll walk you through our numbers, and
+        depending on the house and your timeline, we may be able to offer more than one option. There’s no obligation,
+        and if listing is the better fit, we’ll tell you.
+      </p>
+      <p class="mt-4 text-lg text-muted">
+        Questions? Call us at <a href={company.phone.href} class="font-semibold text-navy-700 underline" data-track="phone-click">{company.phone.display}</a>.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

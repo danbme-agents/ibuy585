@@ -1,0 +1,120 @@
+---
+/**
+ * Blog posts and Home Selling Guide pages, served at their original WordPress URLs.
+ * Content: src/content/articles/*.md (the `path` field sets the URL).
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import OfferForm from '../components/OfferForm.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company, offer } from '../data/company';
+
+export async function getStaticPaths() {
+  const all = await getCollection('articles');
+  return all.map((entry) => ({
+    params: { path: entry.data.path.replace(/^\/|\/$/g, '') },
+    props: { entry, all },
+  }));
+}
+
+const { entry, all } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const isGuide = d.kind === 'guide';
+const guideHub = all.find((a) => a.data.path === '/locations/home-selling-guide-orlando/');
+const crumbs = isGuide
+  ? d.path === guideHub?.data.path
+    ? [{ label: 'Home Selling Guide' }]
+    : [{ label: 'Home Selling Guide', href: guideHub?.data.path }, { label: d.title }]
+  : [{ label: 'Blog', href: '/blog/' }, { label: d.title }];
+
+const fmt = (date: Date) => date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const updated = d.updatedDate && d.updatedDate > d.pubDate ? d.updatedDate : undefined;
+
+const more = all
+  .filter((a) => a.id !== entry.id && a.data.kind === d.kind)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 4);
+
+/** Link each article to the most relevant situation pages (keyword match on title + URL). */
+const situationKeywords: Record<string, RegExp> = {
+  'inherited-house': /inherit|probate|estate/i,
+  foreclosure: /foreclos|behind on|financial crisis|bankrupt/i,
+  divorce: /divorce/i,
+  'house-needs-repairs': /repair|as-is|damage|fixer/i,
+  'rental-property-tenants': /rental|landlord|tenant/i,
+  'house-wont-sell': /isn.?t selling|won.?t sell|expired|how long/i,
+  'liens-code-violations': /lien|code violation|back taxes/i,
+};
+const situationPages = await getCollection('situations');
+const haystack = `${d.title} ${d.path}`;
+const relatedSituations = situationPages.filter((s) => situationKeywords[s.id]?.test(haystack)).slice(0, 3);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.pubDate.toISOString().slice(0, 10),
+  dateModified: (updated ?? d.pubDate).toISOString().slice(0, 10),
+  author: {
+    '@type': 'Person',
+    '@id': `${company.url}${company.founder.url}#founder`,
+    name: company.founder.name,
+    jobTitle: company.founder.title,
+    url: new URL(company.founder.url, company.url).href,
+  },
+  publisher: { '@id': `${company.url}/#organization` },
+  mainEntityOfPage: new URL(d.path, company.url).href,
+};
+---
+
+<Base title={d.seoTitle} description={d.description} schema={[articleSchema]}>
+  <PageHeader title={d.title} crumbs={crumbs}>
+    <p class="mt-4 text-sm text-white/75">
+      By <a href={company.founder.url} class="font-semibold text-white underline">{company.founder.name}</a>, {company.founder.title} of {company.brand} · {fmt(d.pubDate)}{updated && ` · Updated ${fmt(updated)}`}
+    </p>
+  </PageHeader>
+
+  <section class="section">
+    <div class="container-site grid items-start gap-12 lg:grid-cols-[1fr_380px]">
+      <div class="min-w-0">
+        <article class="article-body">
+          <Content />
+        </article>
+        <div class="mt-12 rounded-2xl bg-navy-900 p-6 text-white sm:p-8">
+          <p class="text-2xl font-bold">Thinking about selling your house?</p>
+          <p class="mt-2 text-white/85">
+            Get a no-obligation cash offer {offer.offerTiming}. No repairs, no cleaning, no agent commissions.
+          </p>
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+            <a href="/my-offer/" class="btn-cta" data-offer-cta>Get My Cash Offer</a>
+            <a href={company.phone.href} class="btn border-2 border-white/80 text-white hover:bg-white hover:text-navy-900" data-track="phone-click">Call {company.phone.display}</a>
+          </div>
+        </div>
+      </div>
+      <aside id="get-offer" class="space-y-6 lg:sticky lg:top-28">
+        <OfferForm id="article-offer" heading="Thinking about selling?" />
+        {relatedSituations.length > 0 && (
+          <div class="rounded-2xl bg-sky-50 p-6">
+            <p class="font-semibold text-navy-900">We can help if you’re dealing with</p>
+            <ul class="mt-3 space-y-3 text-[15px]">
+              {relatedSituations.map((r) => <li><a href={`/situations/${r.id}/`} class="font-semibold text-navy-700 underline">{r.data.label}</a></li>)}
+            </ul>
+          </div>
+        )}
+        {more.length > 0 && (
+          <div class="rounded-2xl border border-line p-6">
+            <p class="font-semibold text-navy-900">{isGuide ? 'More from the guide' : 'More articles'}</p>
+            <ul class="mt-3 space-y-3 text-[15px]">
+              {more.map((m) => <li><a href={m.data.path} class="text-navy-700 hover:underline">{m.data.title}</a></li>)}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,57 @@
+# Updates the Google rating and review count shown on the site, once a day.
+# Setup: add a repository secret GOOGLE_PLACES_API_KEY (Settings -> Secrets and variables -> Actions).
+# When the numbers change, this commits src/data/google-rating.json; Cloudflare then rebuilds the site.
+name: Update Google rating
+
+on:
+  schedule:
+    - cron: '17 11 * * *' # daily, 11:17 UTC (6:17 / 7:17 am Rochester time)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-google-rating
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Without the key, skip quietly (no failure emails); it starts working once the secret is added.
+      - name: Check for API key
+        id: key
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: |
+          if [ -z "$GOOGLE_PLACES_API_KEY" ]; then
+            echo "::notice::GOOGLE_PLACES_API_KEY secret not set; skipping. Add it in Settings -> Secrets and variables -> Actions."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version-file: .node-version
+      - name: Fetch rating from Google
+        if: steps.key.outputs.present == 'true'
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: node scripts/update-google-rating.mjs
+      - name: Commit if changed
+        if: steps.key.outputs.present == 'true'
+        run: |
+          if git diff --quiet -- src/data/google-rating.json; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/google-rating.json
+          git commit -m "Update Google rating and review count"
+          git push

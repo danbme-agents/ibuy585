@@ -1,0 +1,84 @@
+---
+/**
+ * DRAFT privacy policy describing the site's actual practices. Must be reviewed by Dan / counsel before launch.
+ * Update `lastUpdated` whenever the content changes.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { company } from '../data/company';
+
+const lastUpdated = 'November 27, 2026';
+---
+
+<Base title="Privacy Policy | iBuy585" description={`How ${company.brand} collects, uses, and protects the information you share with us.`}>
+  <PageHeader cta={false} title="Privacy policy" intro={`Last updated ${lastUpdated}`} crumbs={[{ label: 'Privacy Policy' }]} />
+
+  <section class="section">
+    <div class="container-site max-w-3xl space-y-8 text-lg leading-relaxed text-muted [&_h2]:mb-3 [&_h2]:text-2xl [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6">
+      <p>
+        {company.brand} ({company.domain}) is operated by {company.legalName} (“we,” “us”). This policy explains what
+        information we collect through this website, how we use it, and the choices you have.
+      </p>
+
+      <div>
+        <h2>Information you give us</h2>
+        <p>When you request an offer or contact us, we collect the information you provide, such as:</p>
+        <ul>
+          <li>Property address</li>
+          <li>Name, phone number, and email address</li>
+          <li>Details you choose to share about the property or your situation</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Information collected automatically</h2>
+        <p>
+          Like most websites, we collect basic technical and usage information, such as the pages you visit and how you
+          arrived at our site (for example, the search or ad you clicked). We use cookies and similar technologies,
+          including tools from Google and Meta (Facebook), to measure site traffic and the performance of our advertising.
+        </p>
+      </div>
+
+      <div>
+        <h2>How we use your information</h2>
+        <ul>
+          <li>To evaluate your property and prepare an offer</li>
+          <li>To contact you about your property and your request by phone, text message, or email</li>
+          <li>To understand how visitors find and use our website, and to improve it</li>
+        </ul>
+        <p class="mt-3">Only our team uses the information you submit. <strong class="text-ink">We never sell your information.</strong></p>
+      </div>
+
+      <div>
+        <h2>Text messages</h2>
+        <p>
+          If you consent to receive text messages, message frequency varies and standard message and data rates may
+          apply. You can opt out at any time by replying STOP.
+        </p>
+      </div>
+
+      <div>
+        <h2>Third-party content</h2>
+        <p>
+          Some pages show content from third parties, such as our Google reviews. Those services may collect
+          information according to their own privacy policies.
+        </p>
+      </div>
+
+      <div>
+        <h2>Your choices</h2>
+        <p>
+          You can ask us to update or delete the information you’ve submitted, or to stop contacting you, by{company.email && (<> emailing{' '}
+          <a href={`mailto:${company.email}`} class="font-semibold text-navy-700 underline">{company.email}</a> or</>)} calling
+          <a href={company.phone.href} class="font-semibold text-navy-700 underline">{company.phone.display}</a>. You can also
+          block or delete cookies in your browser settings.
+        </p>
+      </div>
+
+      <div>
+        <h2>Changes to this policy</h2>
+        <p>We may update this policy from time to time. The “last updated” date above shows when it last changed.</p>
+      </div>
+    </div>
+  </section>
+</Base>

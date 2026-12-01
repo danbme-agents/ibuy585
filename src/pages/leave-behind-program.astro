@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company } from '../data/company';
+
+const benefits = [
+  { title: 'No clean-out', body: 'Skip the weekends of sorting, hauling, and donation runs.' },
+  { title: 'No dumpster or junk removal', body: 'You don’t need to rent a dumpster or hire a crew before closing.' },
+  { title: 'Move on your schedule', body: 'Take only what you’re keeping, when it works for you.' },
+  { title: 'Less stress for families', body: 'Especially helpful when handling a loved one’s home or a lifetime of belongings.' },
+];
+
+const goodFor = [
+  'Inherited homes still full of a family member’s belongings',
+  'Downsizing after many years in the same house',
+  'Rentals where tenants left furniture or junk behind',
+  'Relocating quickly, without time to sort everything',
+  'Garages, sheds, and attics packed over the years',
+];
+
+const beforeYouGo = [
+  'Personal documents, photos, and keepsakes',
+  'Jewelry, cash, and other valuables',
+  'Anything you’re unsure about. Ask us and we’ll help you sort it out',
+];
+---
+
+<Base
+  title="Leave Behind Program | Sell Without Cleaning Out"
+  description={`Selling a house full of belongings in Rochester? With the ${company.brand} Leave Behind Program, take what you want and leave the rest. No clean-out needed.`}
+>
+  <PageHeader
+    eyebrow="Leave Behind Program"
+    title="Take what you want. Leave the rest to us."
+    intro="Selling a house full of belongings can feel overwhelming. With our Leave Behind Program, you don’t have to empty the house before you sell it."
+    crumbs={[{ label: 'Leave Behind Program' }]}
+  />
+
+  <section class="section">
+    <div class="container-site">
+      <h2 class="text-3xl sm:text-4xl">Why homeowners love it</h2>
+      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {benefits.map((b) => (
+          <li class="rounded-2xl border border-line p-6">
+            <h3 class="text-lg">{b.title}</h3>
+            <p class="mt-2 text-muted">{b.body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-sky-50">
+    <div class="container-site grid gap-10 md:grid-cols-2">
+      <div>
+        <h2 class="text-2xl sm:text-3xl">Especially helpful when…</h2>
+        <ul class="mt-6 space-y-3 text-lg text-muted">
+          {goodFor.map((g) => <li class="flex gap-3"><span aria-hidden="true" class="text-sky-500">●</span>{g}</li>)}
+        </ul>
+      </div>
+      <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+        <h2 class="text-2xl">Before you go, be sure to take</h2>
+        <ul class="mt-6 space-y-3 text-muted">
+          {beforeYouGo.map((g) => <li class="flex gap-3"><span aria-hidden="true" class="text-cta-600">✓</span>{g}</li>)}
+        </ul>
+        <p class="mt-6 text-sm text-muted">We’ll confirm what you’re leaving before closing so there are no surprises.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand heading="Ask about leaving items behind" text="Tell us about the house and what’s in it. We’ll make you an offer and handle the rest." />
+</Base>

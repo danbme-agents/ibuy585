@@ -1,0 +1,175 @@
+---
+/**
+ * Two-step "Get My Cash Offer" form.
+ * Step 1: property address. Step 2: name, phone, email, consent.
+ * Submits JSON to /api/lead (Cloudflare Worker). Works without page reloads; the lead is
+ * only counted as a conversion after the server confirms it was received.
+ */
+import { company, offer } from '../data/company';
+import { Image } from 'astro:assets';
+import avatar from '../assets/dan-avatar.jpg';
+
+interface Props {
+  id?: string;
+  heading?: string;
+}
+const { id = 'offer-form', heading = 'Get your no-obligation cash offer' } = Astro.props;
+---
+
+<div class="rounded-2xl bg-white p-6 text-ink shadow-xl ring-1 ring-black/5 sm:p-8" data-offer-form id={id}>
+  <h2 class="text-xl font-bold sm:text-2xl">{heading}</h2>
+  <p class="mt-1 text-sm text-muted">Takes about 30 seconds. We respond {offer.offerTiming}.</p>
+
+  <form class="mt-5 space-y-4" novalidate>
+    <!-- Step 1 -->
+    <fieldset data-step="1" class="space-y-4">
+      <legend class="sr-only">Step 1 of 2: Property address</legend>
+      <div>
+        <label for={`${id}-address`} class="mb-1 block text-sm font-semibold">Property address</label>
+        <input id={`${id}-address`} name="address" type="text" class="field" autocomplete="street-address"
+          placeholder="123 Main St, Rochester, NY 14614" required minlength="8" maxlength="200" />
+      </div>
+      <button type="button" class="btn-cta w-full" data-next>Get My Cash Offer</button>
+    </fieldset>
+
+    <!-- Step 2 -->
+    <fieldset data-step="2" class="hidden space-y-4">
+      <legend class="text-sm font-semibold text-navy-700">Step 2 of 2: Where should we send your offer?</legend>
+      <div>
+        <label for={`${id}-name`} class="mb-1 block text-sm font-semibold">Full name</label>
+        <input id={`${id}-name`} name="name" type="text" class="field" autocomplete="name" required maxlength="100" />
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for={`${id}-phone`} class="mb-1 block text-sm font-semibold">Mobile phone</label>
+          <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" class="field" autocomplete="tel" required maxlength="30" />
+        </div>
+        <div>
+          <label for={`${id}-email`} class="mb-1 block text-sm font-semibold">Email <span class="font-normal text-muted">(optional)</span></label>
+          <input id={`${id}-email`} name="email" type="email" class="field" autocomplete="email" maxlength="200" />
+        </div>
+      </div>
+
+      <!-- Honeypot: hidden from people, filled in by bots. -->
+      <div class="absolute -left-[9999px]" aria-hidden="true">
+        <label for={`${id}-website`}>Website</label>
+        <input id={`${id}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <label class="flex items-start gap-3 text-xs leading-relaxed text-muted">
+        <input name="consent" type="checkbox" required class="mt-0.5 size-5 shrink-0 accent-navy-700" />
+        <span>
+          <!-- Consent wording carried over verbatim from the iBuy585 WordPress form (2026-12-01).
+               Do not edit without Dan's approval. -->
+          Check this box to consent to receive SMS text messages from IBuy585.com. By completing this form,
+          you give consent to IBuy585.com to send SMS text messages. Message frequency varies. Standard
+          message and data rates may apply. Text STOP to unsubscribe.
+        </span>
+      </label>
+
+      <button type="submit" class="btn-cta w-full" data-submit>Get My Cash Offer</button>
+      <button type="button" class="w-full text-sm text-muted underline" data-back>Back</button>
+    </fieldset>
+
+    <p class="hidden rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert" data-error></p>
+  </form>
+  <p class="mt-5 flex items-center gap-3 border-t border-line pt-4 text-xs leading-snug text-muted">
+    <Image src={avatar} alt="" width={40} height={40} class="size-10 shrink-0 rounded-full object-cover ring-2 ring-sky-100" />
+    <span>Only <strong class="text-navy-900">{company.founder.name.split(' ')[0]} and our local team</strong> see your information. We never sell it.</span>
+  </p>
+</div>
+
+<script>
+  import { getAttribution } from '../scripts/attribution';
+
+  declare global {
+    interface Window { osnTrack?: (name: string, params?: Record<string, unknown>) => void }
+  }
+
+  const PHONE_RE = /^\+?1?[\s.-]?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-offer-form]')) {
+    const form = root.querySelector('form')!;
+    const step1 = form.querySelector<HTMLFieldSetElement>('[data-step="1"]')!;
+    const step2 = form.querySelector<HTMLFieldSetElement>('[data-step="2"]')!;
+    const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const startedAt = Date.now();
+
+    const showError = (msg: string, input?: HTMLInputElement) => {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+      input?.setAttribute('aria-invalid', 'true');
+      input?.focus();
+    };
+    const clearError = () => {
+      errorBox.classList.add('hidden');
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    };
+
+    const goToStep2 = () => {
+      clearError();
+      const address = field('address');
+      if (address.value.trim().length < 8) return showError('Please enter the full property address.', address);
+      step1.classList.add('hidden');
+      step2.classList.remove('hidden');
+      field('name').focus();
+      window.osnTrack?.('lead_form_start', { form_id: root.id });
+    };
+
+    form.querySelector('[data-next]')!.addEventListener('click', goToStep2);
+    field('address').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); goToStep2(); }
+    });
+    form.querySelector('[data-back]')!.addEventListener('click', () => {
+      clearError();
+      step2.classList.add('hidden');
+      step1.classList.remove('hidden');
+      field('address').focus();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      const name = field('name'), phone = field('phone'), email = field('email'), consent = field('consent');
+      if (name.value.trim().length < 2) return showError('Please enter your name.', name);
+      if (!PHONE_RE.test(phone.value.trim())) return showError('Please enter a valid 10-digit phone number.', phone);
+      if (email.value.trim() && !EMAIL_RE.test(email.value.trim())) return showError('Please check your email address.', email);
+      if (!consent.checked) return showError('Please check the consent box to continue.', consent);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+      try {
+        const res = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            address: field('address').value.trim(),
+            name: name.value.trim(),
+            phone: phone.value.trim(),
+            email: email.value.trim(),
+            consent: true,
+            website: field('website').value,
+            elapsedMs: Date.now() - startedAt,
+            pageUrl: window.location.pathname,
+            attribution: getAttribution(),
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        // Let the analytics event send before leaving the page (max 800 ms).
+        await new Promise<void>((done) => {
+          setTimeout(done, 800);
+          if (window.osnTrack) window.osnTrack('generate_lead', { form_id: root.id, event_callback: done });
+          else done();
+        });
+        window.location.assign('/thanks/');
+      } catch {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Get My Cash Offer';
+        showError('Sorry, something went wrong sending your request. Please try again or call us.');
+      }
+    });
+  }
+</script>

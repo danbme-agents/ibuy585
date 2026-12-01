@@ -1,0 +1,43 @@
+---
+import { company, serviceArea, countiesText } from '../data/company';
+import { mainNav, secondaryNav } from '../data/site';
+import { getCaseStudies } from '../lib/case-studies';
+const caseStudyLink = (await getCaseStudies()).length > 0 ? [{ label: 'Case Studies', href: '/case-studies/' }] : [];
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-navy-950 text-white/80">
+  <div class="container-site grid gap-10 py-14 md:grid-cols-3">
+    <div>
+      <p class="text-lg font-bold text-white">{company.brand}</p>
+      <p class="mt-3 text-sm leading-relaxed">
+        A local {company.regionLong} home buyer, founder-led by {company.founder.name} since {company.foundedYear}.
+      </p>
+      <p class="mt-4 text-sm">
+        <a href={company.phone.href} class="font-semibold text-white hover:underline" data-track="phone-click">{company.phone.display}</a>{company.email && (<><br /><a href={`mailto:${company.email}`} class="hover:underline">{company.email}</a></>)}
+      </p>
+    </div>
+
+    <nav aria-label="Footer">
+      <p class="font-semibold text-white">Explore</p>
+      <ul class="mt-3 space-y-2 text-sm">
+        {[...mainNav, ...caseStudyLink, ...secondaryNav].map((item) => <li><a href={item.href} class="hover:text-white hover:underline">{item.label}</a></li>)}
+        <li><a href="/my-offer/" data-offer-cta class="hover:text-white hover:underline">Get My Cash Offer</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <p class="font-semibold text-white">Areas we buy</p>
+      <p class="mt-3 text-sm leading-relaxed">
+        {countiesText()}, including {serviceArea.cities.join(', ')}.
+      </p>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="container-site flex flex-col gap-2 py-6 text-xs text-white/60 sm:flex-row sm:justify-between">
+      <p>&copy; {year} {company.legalName}. {company.brand} is a brand of {company.legalName}.</p>
+      <p>Requesting an offer is free and never obligates you to sell.</p>
+    </div>
+  </div>
+</footer>

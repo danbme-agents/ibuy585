@@ -1,0 +1,94 @@
+@import '@fontsource-variable/figtree';
+@import 'tailwindcss';
+
+/* Design tokens. Colors come from the iBuy585 logo (black + red). Token names are kept from the shared template:
+   "navy" = charcoal, "sky" = red tints. */
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  --color-navy-950: #111113;
+  --color-navy-900: #1c1c1f;
+  --color-navy-800: #2c2c31;
+  --color-navy-700: #b3121b; /* logo red, darkened for text links: 6.9:1 on white */
+  --color-sky-500: #d0141e;  /* logo red */
+  --color-sky-100: #fbe9e9;
+  --color-sky-50: #fdf5f5;
+
+  --color-cta-600: #c8102e;  /* CTA red: 5.9:1 contrast with white */
+  --color-accent-400: #ff6b6b; /* highlight red: for text/lines on charcoal only, never on white */
+  --color-accent-100: #fde8e8;
+  --color-cta-700: #9b0c23;
+
+  --color-ink: #17202e;
+  --color-muted: #4b5567;
+  --color-line: #dfe3ea;
+  --color-sand: #f6f4f1;     /* warm neutral from the current site */
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1, h2 {
+    @apply font-extrabold tracking-tight text-navy-950;
+    text-wrap: balance;
+  }
+  h3 {
+    @apply font-bold tracking-tight text-navy-950;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-sky-500;
+  }
+}
+
+/* Reusable component classes (Tailwind v4 @utility so they can build on each other). */
+@utility container-site {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+@utility btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-semibold transition-colors;
+}
+@utility btn-cta {
+    @apply btn bg-cta-600 text-white hover:bg-cta-700;
+}
+@utility btn-outline {
+    @apply btn border-2 border-navy-700 text-navy-700 hover:bg-navy-700 hover:text-white;
+}
+@utility eyebrow {
+    @apply text-sm font-semibold tracking-wide text-sky-500 uppercase;
+}
+@utility section {
+    @apply py-16 sm:py-20;
+}
+@utility field {
+    @apply block w-full rounded-lg border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 focus:outline-none;
+}
+
+/* Long-form article text (blog posts and guides rendered from Markdown). */
+@layer components {
+  .article-body {
+    @apply text-base leading-relaxed text-ink sm:text-lg;
+  }
+  .article-body > * + * { @apply mt-5; }
+  .article-body h2 { @apply mt-12 text-2xl sm:text-3xl; }
+  .article-body h3 { @apply mt-9 text-xl sm:text-2xl; }
+  .article-body h4 { @apply mt-7 text-lg font-bold text-navy-900; }
+  .article-body a { @apply font-semibold text-navy-700 underline underline-offset-2; }
+  .article-body ul { @apply list-disc space-y-2 pl-6; }
+  .article-body ol { @apply list-decimal space-y-2 pl-6; }
+  .article-body strong { @apply font-semibold text-navy-950; }
+  .article-body blockquote { @apply border-l-4 border-sky-500 pl-4 text-muted italic; }
+  .article-body table { @apply block w-full overflow-x-auto text-base; }
+  .article-body th, .article-body td { @apply border border-line p-3 text-left; }
+  .article-body th { @apply bg-sky-50 font-semibold; }
+}

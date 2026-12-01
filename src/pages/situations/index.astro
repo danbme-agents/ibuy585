@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { situations as allSituations } from '../../data/site';
+
+const pages = (await getCollection('situations')).sort((a, b) => a.data.order - b.data.order);
+const linked = new Set(pages.map((p) => `/situations/${p.id}/`));
+const others = allSituations.filter((s) => !s.href || !linked.has(s.href));
+---
+
+<Base
+  title="Situations We Help With | Sell As-Is in Rochester NY"
+  description="Inheritance, foreclosure, divorce, repairs, tenants, liens, or a house that won't sell. See how we help Rochester-area homeowners in every situation."
+>
+  <PageHeader
+    title="Every situation is different"
+    intro="Whatever is going on with your house, we’ll listen, explain your options honestly, and make you a fair cash offer if selling makes sense."
+    crumbs={[{ label: 'Situations' }]}
+  />
+
+  <section class="section">
+    <div class="container-site">
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {pages.map((p) => (
+          <li>
+            <a href={`/situations/${p.id}/`} class="block h-full rounded-2xl border border-line p-6 transition-colors hover:border-sky-500">
+              <span class="block text-xl font-bold text-navy-900">{p.data.label}</span>
+              <span class="mt-2 block text-muted">{p.data.intro}</span>
+              <span class="mt-4 block font-semibold text-navy-700">Learn more →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {others.length > 0 && (
+        <>
+          <h2 class="mt-14 text-2xl">We also help with</h2>
+          <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((s) => (
+              <li class="rounded-xl bg-sand p-5">
+                <p class="font-semibold text-navy-900">{s.title}</p>
+                <p class="mt-1 text-[15px] text-muted">{s.blurb}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

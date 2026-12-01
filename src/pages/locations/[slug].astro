@@ -1,0 +1,146 @@
+---
+/** City page template. Content comes from src/content/locations/<slug>.md */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import OfferForm from '../../components/OfferForm.astro';
+import StepsList from '../../components/StepsList.astro';
+import FaqList from '../../components/FaqList.astro';
+import Reviews from '../../components/Reviews.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { company, offer } from '../../data/company';
+import { situations } from '../../data/site';
+import CaseStudyCards from '../../components/CaseStudyCards.astro';
+import { getCaseStudies } from '../../lib/case-studies';
+
+export async function getStaticPaths() {
+  const all = await getCollection('locations');
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+
+const { entry, all } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const nearby = d.nearby
+  .map((slug) => all.find((e) => e.id === slug))
+  .filter((e): e is NonNullable<typeof e> => Boolean(e));
+
+const caseStudies = (await getCaseStudies()).filter((c) => c.data.county === d.county);
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: `Cash home buying in ${d.name}, NY`,
+  serviceType: 'Cash home buyer',
+  provider: { '@id': `${company.url}/#organization` },
+  areaServed: { '@type': 'City', name: `${d.name}, New York` },
+};
+---
+
+<Base title={d.title} description={d.description} schema={[serviceSchema]}>
+  <PageHeader
+    eyebrow={`${d.county} County`}
+    title={`We buy houses in ${d.name}, NY`}
+    intro={d.intro}
+    crumbs={[{ label: 'Areas We Buy', href: '/locations/' }, { label: d.name }]}
+  />
+
+  <section class="section" id="get-offer">
+    <div class="container-site grid items-start gap-10 lg:grid-cols-[1fr_420px]">
+      <div data-unique-content>
+        <h2 class="text-3xl sm:text-4xl">Selling a house in {d.name}</h2>
+        <div class="mt-4 space-y-4 text-lg text-muted [&_p]:leading-relaxed">
+          <Content />
+        </div>
+        <h3 class="mt-10 text-xl">Areas we buy in and around {d.name}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {d.areas.map((a) => <li class="rounded-full bg-sky-50 px-4 py-2 text-[15px] text-navy-900">{a}</li>)}
+        </ul>
+        <span data-unique-end hidden></span>
+      </div>
+      <div class="lg:sticky lg:top-28">
+        <OfferForm id="city-offer" heading={`Get your ${d.name} cash offer`} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-sand">
+    <div class="container-site" data-unique-content>
+      <h2 class="text-3xl sm:text-4xl">What to know when selling in {d.name}</h2>
+      <ul class="mt-8 grid gap-6 md:grid-cols-2">
+        {d.considerations.map((c) => (
+          <li class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+            <h3 class="text-xl">{c.title}</h3>
+            <p class="mt-2 text-muted">{c.body}</p>
+          </li>
+        ))}
+      </ul>
+      <span data-unique-end hidden></span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <h2 class="text-3xl sm:text-4xl">How selling to us works</h2>
+      <div class="mt-8"><StepsList /></div>
+      <p class="mt-6 text-muted">
+        Cash offer {offer.offerTiming}. No repairs, no agent commissions, and no seller closing costs.{' '}
+        <a href="/how-it-works/" class="font-semibold text-navy-700 underline">Learn more</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-sky-50">
+    <div class="container-site">
+      <h2 class="text-3xl sm:text-4xl">Situations we help {d.name} homeowners with</h2>
+      <ul class="mt-8 flex flex-wrap gap-2">
+        {situations.map((s) => (
+          <li>
+            {s.href ? (
+              <a href={s.href} class="block rounded-full bg-white px-4 py-2 text-[15px] text-navy-900 ring-1 ring-line hover:ring-sky-500">{s.title}</a>
+            ) : (
+              <span class="block rounded-full bg-white px-4 py-2 text-[15px] text-navy-900 ring-1 ring-line">{s.title}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CaseStudyCards items={caseStudies} heading={`Recent ${d.county} County case studies`} />
+
+  <Reviews />
+
+  <section class="section bg-sand">
+    <div class="container-site max-w-3xl" data-unique-content>
+      <h2 class="text-3xl sm:text-4xl">{d.name} home selling questions</h2>
+      <div class="mt-8"><FaqList faqs={d.faqs} schema /></div>
+      <span data-unique-end hidden></span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site grid gap-10 md:grid-cols-2">
+      <div>
+        <h2 class="text-2xl">Helpful {d.county} County resources</h2>
+        <ul class="mt-4 space-y-3">
+          {d.resources.map((r) => (
+            <li><a href={r.url} class="font-semibold text-navy-700 underline" target="_blank" rel="noopener">{r.label}</a></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="text-2xl">Nearby areas we buy</h2>
+        <ul class="mt-4 space-y-3">
+          {nearby.map((n) => (
+            <li><a href={`/locations/${n.id}/`} class="font-semibold text-navy-700 underline">We buy houses in {n.data.name}, NY</a></li>
+          ))}
+          <li><a href="/" class="font-semibold text-navy-700 underline">We buy houses in Rochester, NY</a></li>
+          <li><a href="/locations/" class="font-semibold text-navy-700 underline">All areas we buy</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand heading={`Ready to sell your ${d.name} house?`} />
+</Base>

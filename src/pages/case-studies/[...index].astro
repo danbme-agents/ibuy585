@@ -1,0 +1,31 @@
+---
+/**
+ * /case-studies/ index. Built only when at least one case study is published,
+ * so the site never shows an empty "case studies" page.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CaseStudyCards from '../../components/CaseStudyCards.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { getCaseStudies, showDrafts } from '../../lib/case-studies';
+
+export async function getStaticPaths() {
+  const all = await getCaseStudies();
+  return all.length > 0 ? [{ params: { index: undefined }, props: { all } }] : [];
+}
+const { all } = Astro.props;
+---
+
+<Base
+  title="Case Studies | Real Rochester-Area Home Sales"
+  description="Real stories from Rochester-area homeowners who sold their houses to iBuy585: inherited homes, probate, repairs, and more."
+  noindex={showDrafts}
+>
+  <PageHeader
+    title="Real homeowners, real situations"
+    intro="Every story here is a real sale. Names, addresses, and other details that could identify the homeowner are left out."
+    crumbs={[{ label: 'Case Studies' }]}
+  />
+  <CaseStudyCards items={all} heading="Case studies" />
+  <CtaBand />
+</Base>

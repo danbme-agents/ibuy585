@@ -1,0 +1,60 @@
+---
+/** Top of every inner page: breadcrumbs, H1, intro text. Emits BreadcrumbList schema. */
+import { company } from '../data/company';
+
+interface Props {
+  title: string;
+  intro?: string;
+  /** Breadcrumb trail after "Home", e.g. [{ label: 'About' }]. Last item is the current page. */
+  crumbs: { label: string; href?: string }[];
+  eyebrow?: string;
+  /** Show "Get My Cash Offer" + "Call" buttons under the intro (default true). */
+  cta?: boolean;
+}
+const { title, intro, crumbs, eyebrow, cta = true } = Astro.props;
+
+const trail = [{ label: 'Home', href: '/' }, ...crumbs];
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: new URL(c.href ?? Astro.url.pathname, company.url).href,
+  })),
+};
+---
+
+<section class="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-700 text-white">
+  <div class="container-site py-10 sm:py-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-white/70">
+      <ol class="flex flex-wrap items-center gap-1">
+        {trail.map((c, i) => (
+          <li class="flex items-center gap-1">
+            {i > 0 && <span aria-hidden="true">/</span>}
+            {c.href && i < trail.length - 1 ? (
+              <a href={c.href} class="hover:text-white hover:underline">{c.label}</a>
+            ) : (
+              <span aria-current="page" class="text-white">{c.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    {eyebrow && <p class="eyebrow mt-6 !text-sky-100">{eyebrow}</p>}
+    <h1 class:list={['text-3xl !text-white sm:text-5xl', eyebrow ? 'mt-2' : 'mt-6']}>{title}</h1>
+    {intro && <p class="mt-4 max-w-2xl text-lg text-white/85">{intro}</p>}
+    <slot />
+    {cta && (
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+        <a href="/my-offer/" class="btn-cta" data-offer-cta>Get My Cash Offer</a>
+        <a href={company.phone.href} class="btn border-2 border-white/80 text-white hover:bg-white hover:text-navy-900" data-track="phone-click">
+          <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+          Call {company.phone.display}
+        </a>
+      </div>
+    )}
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />

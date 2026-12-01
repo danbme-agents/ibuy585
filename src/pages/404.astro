@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { company } from '../data/company';
+---
+
+<Base title="Page Not Found | iBuy585" description="The page you were looking for could not be found." noindex>
+  <section class="section">
+    <div class="container-site max-w-2xl text-center">
+      <h1 class="text-3xl sm:text-4xl">We couldn’t find that page</h1>
+      <p class="mt-4 text-lg text-muted">
+        It may have moved. You can head home, request your cash offer, or call us at{' '}
+        <a href={company.phone.href} class="font-semibold text-navy-700 underline">{company.phone.display}</a>.
+      </p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/" class="btn-outline">Go to homepage</a>
+        <a href="/#get-offer" class="btn-cta">Get My Cash Offer</a>
+      </div>
+    </div>
+  </section>
+</Base>

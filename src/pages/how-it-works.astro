@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import StepsList from '../components/StepsList.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company, offer } from '../data/company';
+import { faqs } from '../data/content';
+
+const pick = (qs: string[]) => faqs.filter((f) => qs.includes(f.q));
+const processFaqs = pick([
+  'How do you determine your cash offer?',
+  'Do you need to come see the house?',
+  'Am I obligated to accept your offer?',
+  'How fast can you close?',
+  'Do you only make cash offers?',
+]);
+
+const details = [
+  {
+    title: 'Before your offer',
+    points: [
+      'Tell us the address and a little about the house: condition, timeline, and anything you’re worried about.',
+      'We look at the property in person, by video call, or from photos you send, whichever is easiest for you.',
+      'No cleaning, repairs, or staging. We want to see the house as it is.',
+    ],
+  },
+  {
+    title: 'Your offer',
+    points: [
+      `You get a clear cash offer ${offer.offerTiming}.`,
+      'We walk you through how we arrived at the number: location, condition, repairs, and recent nearby sales.',
+      'Depending on the house and your timeline, we may also be able to offer other options that could net a higher price.',
+      'No obligation and no pressure. Take the time you need to decide.',
+    ],
+  },
+  {
+    title: 'Closing',
+    points: [
+      'You choose the closing date, whether that is soon or months from now.',
+      'No agent commissions, and no seller closing costs.',
+      'Take what you want from the house and leave the rest through our Leave Behind Program.',
+    ],
+  },
+];
+---
+
+<Base
+  title="How It Works | Sell Your Rochester House for Cash"
+  description={`See how selling your Rochester-area house to ${company.brand} works: tell us about the house, get a cash offer ${offer.offerTiming}, and close on your date.`}
+>
+  <PageHeader
+    title="How selling your house to us works"
+    intro="A simple, transparent process with no repairs, no showings, and no obligation. Here’s exactly what to expect."
+    crumbs={[{ label: 'How It Works' }]}
+  />
+
+  <section class="section">
+    <div class="container-site">
+      <h2 class="text-3xl sm:text-4xl">Three steps</h2>
+      <div class="mt-8"><StepsList /></div>
+    </div>
+  </section>
+
+  <section class="section bg-sand">
+    <div class="container-site">
+      <h2 class="text-3xl sm:text-4xl">What happens at each stage</h2>
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {details.map((d) => (
+          <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+            <h3 class="text-xl">{d.title}</h3>
+            <ul class="mt-4 space-y-3 text-[15px] text-muted">
+              {d.points.map((p) => (
+                <li class="flex gap-2">
+                  <svg aria-hidden="true" class="mt-0.5 size-5 shrink-0 text-sky-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site max-w-3xl">
+      <h2 class="text-3xl sm:text-4xl">Common questions about the process</h2>
+      <div class="mt-8"><FaqList faqs={processFaqs} /></div>
+      <a href="/faq/" class="mt-6 inline-block font-semibold text-navy-700 underline">See all frequently asked questions</a>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

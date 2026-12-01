@@ -1,0 +1,59 @@
+---
+/**
+ * Live Google reviews via the existing Elfsight widget.
+ * The widget script (~third-party) loads only when the visitor scrolls near this section,
+ * so it never slows down the first view of the page.
+ */
+import { company } from '../data/company';
+
+interface Props {
+  /** Show the section heading (off on the dedicated Reviews page, which has its own H1). */
+  heading?: boolean;
+}
+const { heading = true } = Astro.props;
+---
+
+<section id="reviews" class="section bg-white">
+  <div class="container-site">
+    {heading && (
+      <>
+        <p class="eyebrow">Reviews</p>
+        <h2 class="mt-2 mb-10 text-3xl sm:text-4xl">What {company.region}-area homeowners say</h2>
+      </>
+    )}
+
+    <div class="min-h-64" data-reviews-widget>
+      <div class={`elfsight-app-${company.reviewsWidgetId}`} data-elfsight-app-lazy></div>
+    </div>
+
+    <a href={company.googleReviewsUrl} class="btn-outline mt-8" target="_blank" rel="noopener">
+      See all our reviews on Google
+    </a>
+  </div>
+</section>
+
+<script>
+  const target = document.querySelector('[data-reviews-widget]');
+  const load = () => {
+    if (document.querySelector('script[data-elfsight-platform]')) return;
+    const s = document.createElement('script');
+    s.src = 'https://elfsightcdn.com/platform.js';
+    s.async = true;
+    s.dataset.elfsightPlatform = '';
+    document.head.appendChild(s);
+  };
+  if (target && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          load();
+        }
+      },
+      { rootMargin: '800px 0px' },
+    );
+    io.observe(target);
+  } else if (target) {
+    load();
+  }
+</script>

@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { serviceArea, countiesText } from '../../data/company';
+
+const cities = (await getCollection('locations')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const withPages = new Set(cities.map((c) => c.data.name));
+const otherCities = serviceArea.cities.filter((c) => c !== 'Rochester' && !withPages.has(c));
+---
+
+<Base
+  title="Areas We Buy Houses | Rochester NY Cash Home Buyer"
+  description={`We buy houses for cash across Monroe, Ontario, and Wayne counties. Find your city and get a no-obligation cash offer.`}
+>
+  <PageHeader
+    title="Areas we buy houses"
+    intro={`We buy houses throughout ${countiesText()}.`}
+    crumbs={[{ label: 'Areas We Buy' }]}
+  />
+
+  <section class="section">
+    <div class="container-site">
+      <h2 class="text-3xl sm:text-4xl">Find your city</h2>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <li>
+          <a href="/" class="block rounded-2xl border border-line p-6 hover:border-sky-500">
+            <span class="block text-xl font-bold text-navy-900">Rochester</span>
+            <span class="mt-1 block text-muted">Orange County</span>
+          </a>
+        </li>
+        {cities.map((c) => (
+          <li>
+            <a href={`/locations/${c.id}/`} class="block rounded-2xl border border-line p-6 hover:border-sky-500">
+              <span class="block text-xl font-bold text-navy-900">{c.data.name}</span>
+              <span class="mt-1 block text-muted">{c.data.county} County</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {otherCities.length > 0 && (
+        <>
+          <h2 class="mt-14 text-2xl">We also buy in</h2>
+          <p class="mt-3 max-w-3xl text-muted">
+            {otherCities.join(', ')}, and communities throughout {countiesText()}. Don’t see your city? Call us. We
+            may still be able to help.
+          </p>
+        </>
+      )}
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

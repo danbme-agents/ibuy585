@@ -1,0 +1,77 @@
+---
+import { company } from '../data/company';
+import Icon from './Icon.astro';
+import { mainNav, secondaryNav } from '../data/site';
+import { getCaseStudies } from '../lib/case-studies';
+const caseStudyLink = (await getCaseStudies()).length > 0 ? [{ label: 'Case Studies', href: '/case-studies/' }] : [];
+const path = Astro.url.pathname;
+---
+
+<div class="hidden bg-navy-950 text-white sm:block">
+  <div class="container-site flex h-9 items-center justify-center gap-4 text-sm sm:justify-end">
+    <span class="hidden text-white/80 sm:inline">{company.phone.smsHref ? 'Call or text' : 'Call'} for your cash offer</span>
+    <a href={company.phone.href} class="flex items-center gap-1.5 font-bold hover:underline" data-track="phone-click">
+      <Icon name="phone" class="size-4 text-accent-400" />
+      {company.phone.display}
+    </a>
+    {company.phone.smsHref && (
+      <a href={company.phone.smsHref} class="flex items-center gap-1.5 font-semibold text-white/90 hover:underline">
+        <Icon name="message-square" class="size-4 text-accent-400" />
+        Text us
+      </a>
+    )}
+  </div>
+</div>
+<header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+  <div class="container-site flex h-16 items-center justify-between gap-4 md:h-20">
+    <a href="/" class="shrink-0" aria-label={`${company.brand} home`}>
+      <img src="/images/logo.png" alt={company.brand} width="160" height="90" class="h-12 w-auto md:h-14" />
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-5 text-[15px] font-medium text-ink xl:gap-6">
+        {mainNav.map((item) => (
+          <li>
+            <a href={item.href} class:list={['hover:text-navy-700', path === item.href && 'text-navy-700 underline underline-offset-8']} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href={company.phone.href} class="hidden text-right leading-tight sm:block" data-track="phone-click">
+        <span class="block text-xs text-muted">{company.phone.smsHref ? 'Call or text' : 'Call us'}</span>
+        <span class="block font-bold text-navy-900">{company.phone.display}</span>
+      </a>
+      <a href="/my-offer/" class="btn-cta hidden px-5 md:inline-flex" data-offer-cta>Get My Cash Offer</a>
+
+      <!-- Mobile/tablet menu: native <details>, no JavaScript framework needed. -->
+      <details class="group relative lg:hidden" data-mobile-menu>
+        <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg text-navy-900 hover:bg-sky-50" aria-label="Menu">
+          <svg aria-hidden="true" class="size-6 group-open:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg aria-hidden="true" class="hidden size-6 group-open:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </summary>
+        <nav aria-label="Mobile" class="absolute right-0 mt-2 w-64 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-black/10">
+          <ul class="text-base font-medium">
+            {[...mainNav, ...caseStudyLink, ...secondaryNav.filter((i) => i.href !== '/privacy-policy/')].map((item) => (
+              <li><a href={item.href} class="block rounded-lg px-3 py-3 hover:bg-sky-50" aria-current={path === item.href ? 'page' : undefined}>{item.label}</a></li>
+            ))}
+            <li class="mt-2 border-t border-line pt-2">
+              <a href={company.phone.href} class="block rounded-lg px-3 py-3 font-bold text-navy-900 hover:bg-sky-50" data-track="phone-click">Call {company.phone.display}</a>
+            </li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Close the mobile menu when tapping outside it or choosing a link.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+  document.addEventListener('click', (e) => {
+    if (!menu?.open) return;
+    const target = e.target as Node;
+    if (!menu.contains(target) || (target as Element).closest?.('nav a')) menu.open = false;
+  });
+</script>

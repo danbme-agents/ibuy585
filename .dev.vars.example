@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local `npm run preview`. Never commit .dev.vars.
+# When true, /api/lead logs leads to the console instead of requiring a CRM.
+LEAD_DEV_MODE=true

@@ -1,0 +1,24 @@
+# Response headers for static files (Cloudflare _headers format).
+# Docs: https://developers.cloudflare.com/workers/static-assets/headers/
+
+# Keep preview/staging copies on *.workers.dev out of search engines.
+# (Covers ibuy585.<account>.workers.dev and per-version preview URLs.)
+# This rule never matches ibuy585.com, so the live site stays indexable.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
+
+# Basic security headers for every page.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Astro's built CSS/JS/images have content hashes in their names, so they can be cached for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Content editor: never index, never cache the config.
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

@@ -1,0 +1,21 @@
+---
+/** Three-step process: numbered circles joined by a dashed line (desktop), each with a short tag. */
+import { steps } from '../data/content';
+---
+
+<div class="relative">
+  <!-- dashed connector between the circles (desktop only, decorative) -->
+  <div aria-hidden="true" class="pointer-events-none absolute top-9 right-[16%] left-[16%] hidden border-t-[3px] border-dashed border-accent-400 md:block"></div>
+  <ol class="relative grid gap-10 md:grid-cols-3 md:gap-8">
+    {steps.map((s, i) => (
+      <li class="flex flex-col items-center text-center">
+        <span class="relative z-10 flex size-[72px] items-center justify-center rounded-full border-4 border-accent-400 bg-navy-800 text-3xl font-extrabold text-white shadow-md">
+          {i + 1}
+        </span>
+        <span class="mt-5 rounded-full bg-accent-100 px-3 py-1 text-xs font-bold text-navy-900">{s.tag}</span>
+        <h3 class="mt-3 text-xl">{s.title}</h3>
+        <p class="mt-2 max-w-xs text-muted">{s.body}</p>
+      </li>
+    ))}
+  </ol>
+</div>

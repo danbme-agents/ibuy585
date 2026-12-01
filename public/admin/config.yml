@@ -1,0 +1,257 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@0.267.1/schema/sveltia-cms.json
+# Content editor configuration (Sveltia CMS). Field rules mirror src/content.config.ts.
+# Every change goes through review: Draft -> In Review -> Ready, then Dan publishes (merges) it.
+
+backend:
+  name: github
+  repo: danbme-agents/ibuy585
+  branch: main
+
+publish_mode: editorial_workflow
+site_url: https://ibuy585.danbme.workers.dev
+display_url: https://ibuy585.com
+media_folder: /public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  # ---------------------------------------------------------------- Blog
+  - name: articles
+    label: Blog posts & guides
+    label_singular: Article
+    description: >-
+      Blog posts and Home Selling Guide pages. Follow docs/content-rules.md: no guarantees, no invented numbers,
+      New York legal facts need a source. Never change the URL (path) of an existing article.
+    folder: src/content/articles
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [pubDate, title]
+    summary: "{{title}} ({{kind}}, {{reviewStatus}})"
+    fields:
+      - { label: Title (shown on the page), name: title, widget: string }
+      - label: Search title
+        name: seoTitle
+        widget: string
+        hint: Shown in Google results. Keep under 60 characters, e.g. "Selling a House in Probate in Rochester | iBuy585".
+        maxlength: 65
+      - label: Search description
+        name: description
+        widget: text
+        hint: One or two sentences for Google results, 120–160 characters.
+        minlength: 50
+        maxlength: 170
+      - label: URL path
+        name: path
+        widget: string
+        hint: 'Starts and ends with "/", lowercase words joined by hyphens, e.g. /selling-a-house-in-probate-orlando/. Never change this on an existing article.'
+        pattern: ['^/[a-z0-9\-/]+/$', 'Must look like /my-article-title/']
+      - label: Type
+        name: kind
+        widget: select
+        options: [{ label: Blog post, value: post }, { label: Home Selling Guide page, value: guide }]
+        default: post
+      - { label: Published date, name: pubDate, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - { label: Last updated date, name: updatedDate, widget: datetime, format: YYYY-MM-DD, time_format: false, required: false }
+      - label: Fact-check status
+        name: reviewStatus
+        widget: select
+        options: [{ label: Needs review, value: needs-review }, { label: Approved by Dan, value: approved }]
+        default: needs-review
+      - { label: WordPress ID, name: wordpressId, widget: number, required: false, hint: Only for articles moved from the old site. Leave blank for new articles. }
+      - { label: Article text, name: body, widget: markdown }
+
+  # ---------------------------------------------------------------- Cities
+  - name: locations
+    label: City pages
+    label_singular: City page
+    description: >-
+      One page per city at /locations/<file-name>/. Content must be genuinely local (no copying another city page and
+      swapping the name: the build rejects pages that share more than 25% of their text). Never show per-city deal counts.
+    folder: src/content/locations
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{name}}-fl"
+    summary: "{{name}} ({{county}} County)"
+    fields:
+      - { label: City name, name: name, widget: string }
+      - { label: County (without the word "County"), name: county, widget: string }
+      - { label: Search title, name: title, widget: string, maxlength: 65, hint: 'e.g. "We Buy Houses Greece NY | Sell Your House Fast for Cash"' }
+      - { label: Search description, name: description, widget: text, minlength: 80, maxlength: 170 }
+      - { label: Intro (under the page title), name: intro, widget: text }
+      - label: Neighborhoods / areas we buy in
+        name: areas
+        widget: list
+        min: 3
+        field: { label: Area, name: area, widget: string }
+      - label: What to know when selling here
+        name: considerations
+        widget: list
+        min: 3
+        summary: "{{fields.title}}"
+        fields:
+          - { label: Heading, name: title, widget: string }
+          - { label: Text, name: body, widget: text }
+      - label: City FAQs
+        name: faqs
+        widget: list
+        min: 3
+        summary: "{{fields.q}}"
+        fields:
+          - { label: Question, name: q, widget: string }
+          - { label: Answer, name: a, widget: text }
+      - label: Official local resources (links)
+        name: resources
+        widget: list
+        min: 2
+        summary: "{{fields.label}}"
+        fields:
+          - { label: Link text, name: label, widget: string }
+          - { label: URL, name: url, widget: string }
+      - label: Nearby city pages (file names, e.g. leesburg-fl)
+        name: nearby
+        widget: list
+        required: false
+        field: { label: City page, name: city, widget: string }
+      - label: Sources used to check local facts (not shown on the page)
+        name: sources
+        widget: list
+        min: 1
+        field: { label: Source URL, name: url, widget: string }
+      - { label: Last fact-checked, name: reviewedAt, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - { label: Main text ("Selling a house in ..."), name: body, widget: markdown }
+
+  # ---------------------------------------------------------------- Situations
+  - name: situations
+    label: Seller situation pages
+    label_singular: Situation page
+    description: >-
+      Pages at /situations/<file-name>/. The New York section is legal information: every point needs an official source
+      and Dan's (or an attorney's) approval. Re-check at least every 6 months.
+    folder: src/content/situations
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    summary: "{{label}}"
+    sortable_fields: [order, label]
+    fields:
+      - { label: Short label (used in lists), name: label, widget: string }
+      - { label: Page title (H1), name: heading, widget: string }
+      - { label: Search title, name: title, widget: string, maxlength: 65 }
+      - { label: Search description, name: description, widget: text, minlength: 80, maxlength: 170 }
+      - { label: Intro, name: intro, widget: text }
+      - { label: Display order, name: order, widget: number, value_type: int }
+      - label: What the seller may be dealing with
+        name: challenges
+        widget: list
+        min: 3
+        summary: "{{fields.title}}"
+        fields:
+          - { label: Heading, name: title, widget: string }
+          - { label: Text, name: body, widget: text }
+      - label: New York-specific section
+        name: stateLaw
+        widget: object
+        fields:
+          - { label: Heading, name: heading, widget: string }
+          - label: Points
+            name: points
+            widget: list
+            min: 2
+            field: { label: Point, name: point, widget: text }
+      - label: Your options (last one = selling to us)
+        name: options
+        widget: list
+        min: 2
+        summary: "{{fields.title}}"
+        fields:
+          - { label: Heading, name: title, widget: string }
+          - { label: Text, name: body, widget: text }
+      - label: FAQs
+        name: faqs
+        widget: list
+        min: 3
+        summary: "{{fields.q}}"
+        fields:
+          - { label: Question, name: q, widget: string }
+          - { label: Answer, name: a, widget: text }
+      - label: Related situation pages (file names, e.g. foreclosure)
+        name: related
+        widget: list
+        required: false
+        field: { label: Situation page, name: page, widget: string }
+      - label: Sources (shown on the page)
+        name: sources
+        widget: list
+        min: 1
+        summary: "{{fields.label}}"
+        fields:
+          - { label: Source name, name: label, widget: string }
+          - { label: URL, name: url, widget: string }
+      - { label: Last fact-checked, name: reviewedAt, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - { label: Re-check every (months), name: reviewEveryMonths, widget: number, value_type: int, default: 6 }
+      - { label: Main text, name: body, widget: markdown }
+
+  # ---------------------------------------------------------------- Case studies
+  - name: caseStudies
+    label: Case studies
+    label_singular: Case study
+    description: >-
+      Real, closed deals only, shared with the seller's permission. Don't use seller names or anything that identifies
+      them. A case study only appears on the site when Status = Published AND the checklist at the bottom is complete;
+      otherwise the build refuses to publish it.
+    folder: src/content/case-studies
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{city}}-{{slug}}"
+    summary: "{{city}}: {{title}} ({{status}})"
+    fields:
+      - { label: Title, name: title, widget: string, hint: "e.g. Three siblings settle their dad's Winter Springs home through probate" }
+      - { label: Search title, name: seoTitle, widget: string, maxlength: 65 }
+      - { label: Search description, name: description, widget: text, minlength: 80, maxlength: 170 }
+      - { label: One-sentence summary (for lists), name: summary, widget: string }
+      - { label: City, name: city, widget: string }
+      - { label: County (without the word "County"), name: county, widget: string }
+      - label: Matching situation page
+        name: situation
+        widget: select
+        required: false
+        options:
+          - { label: Inherited house / probate, value: inherited-house }
+          - { label: Foreclosure, value: foreclosure }
+          - { label: Divorce, value: divorce }
+          - { label: Repairs or damage, value: house-needs-repairs }
+          - { label: Rental with tenants, value: rental-property-tenants }
+          - { label: House won't sell, value: house-wont-sell }
+          - { label: Liens or code violations, value: liens-code-violations }
+      - { label: Property type, name: propertyType, widget: string, required: false }
+      - label: Condition notes
+        name: condition
+        widget: list
+        required: false
+        field: { label: Note, name: note, widget: string }
+      - { label: The story, name: body, widget: markdown }
+      - { label: Outcome (required to publish), name: outcome, widget: text, required: false, hint: "How it ended, e.g. closing timing and what the seller needed. Real facts only." }
+      - { label: Seller quote (written permission only), name: quote, widget: text, required: false }
+      - label: Photos (permission required)
+        name: photos
+        widget: list
+        required: false
+        summary: "{{fields.alt}}"
+        fields:
+          - { label: Photo, name: src, widget: image }
+          - { label: Description (for screen readers and Google), name: alt, widget: string }
+      - label: Status
+        name: status
+        widget: select
+        options: [{ label: Draft (not shown), value: draft }, { label: Published, value: published }]
+        default: draft
+      - { label: "Checklist: deal has closed", name: closed, widget: boolean, default: false }
+      - { label: "Checklist: closing date (optional)", name: closedDate, widget: datetime, format: YYYY-MM-DD, time_format: false, required: false }
+      - { label: "Checklist: seller gave permission to share", name: sellerPermission, widget: boolean, default: false }
+      - { label: "Checklist: permission to use the photos", name: photoPermission, widget: boolean, default: false }
+      - { label: "Or: approved by (anonymized story, no photos)", name: approvedBy, widget: string, required: false, hint: "Only Dan. Use instead of seller permission for a story with no names, photos or addresses." }
+      - { label: Internal notes (never shown on the site), name: internalNotes, widget: text, required: false }

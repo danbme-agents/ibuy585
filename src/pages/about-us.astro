@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { Image } from 'astro:assets';
+import founderPhoto from '../assets/dan-brault-family.jpg';
+import { company, serviceArea, yearsInBusiness } from '../data/company';
+
+const values = [
+  {
+    title: 'Honest numbers',
+    body: 'We walk you through how we arrived at your offer, and if listing with an agent is the better fit for you, we’ll tell you.',
+  },
+  {
+    title: 'Local and reachable',
+    body: 'When you call, you reach our local team. Dan was born and raised in Rochester and works in these neighborhoods every day.',
+  },
+  {
+    title: 'Your timeline',
+    body: 'Close quickly or take more time. You pick the closing date, and you’re never obligated to accept an offer.',
+  },
+  {
+    title: 'Less to deal with',
+    body: 'No repairs, no cleaning, no showings, and with our Leave Behind Program, no clean-out.',
+  },
+];
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${company.url}${company.founder.url}#founder`,
+  url: new URL(company.founder.url, company.url).href,
+  name: company.founder.name,
+  jobTitle: company.founder.title,
+  worksFor: { '@id': `${company.url}/#organization` },
+};
+---
+
+<Base
+  title="About Us | iBuy585"
+  description={`Meet ${company.founder.name}, founder of ${company.brand}. A local Rochester-area home buyer since ${company.foundedYear} with ${company.dealsCompleted} completed real estate deals.`}
+  schema={[personSchema]}
+>
+  <PageHeader
+    title="A local company you can actually talk to"
+    intro={`Founder-led and based in Rochester since ${company.foundedYear}.`}
+    crumbs={[{ label: 'About Us' }]}
+  />
+
+  <section class="section">
+    <div class="container-site grid items-center gap-10 md:grid-cols-[360px_1fr]">
+      <Image
+        src={founderPhoto}
+        alt={`${company.founder.name}, founder of ${company.brand}, with his family`}
+        widths={[360, 640, 900]}
+        sizes="(min-width: 768px) 360px, 90vw"
+        class="mx-auto aspect-[4/5] w-full max-w-sm rounded-2xl object-cover object-bottom shadow-lg"
+      />
+      <div>
+        <p class="eyebrow">Meet the founder</p>
+        <h2 class="mt-2 text-3xl sm:text-4xl">Hi, I’m {company.founder.name}</h2>
+        <p class="mt-4 text-lg text-muted">
+          I was born and raised in Rochester, NY. I’m a father of two, a coach, and a local business owner. Since
+          {company.foundedYear}, I’ve worked with homeowners who want a better way to sell their properties. Today
+          {company.brand} is {company.rankingClaim}, with {company.dealsCompleted} completed real estate deals.
+        </p>
+        <p class="mt-4 text-lg text-muted">
+          Every house and every seller is different. Some homeowners are dealing with an inherited property, a
+          foreclosure, or a house that needs more work than they can take on. Others have a well-kept home and simply
+          want a faster, simpler sale. Either way, our job is to listen, explain your options honestly, and make the
+          process as easy as possible.
+        </p>
+        <p class="mt-4 text-lg text-muted">
+          When you work with us, there are no agent commissions, no repairs, and no obligation to accept our offer.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-line bg-sand">
+    <dl class="container-site grid grid-cols-2 gap-6 py-10 text-center md:grid-cols-4">
+      <div><dt class="text-sm text-muted">Completed deals</dt><dd class="text-3xl font-bold text-navy-900">{company.dealsCompleted}</dd></div>
+      <div><dt class="text-sm text-muted">In business since</dt><dd class="text-3xl font-bold text-navy-900">{company.foundedYear}</dd></div>
+      <div><dt class="text-sm text-muted">Serving Rochester</dt><dd class="text-3xl font-bold text-navy-900">{yearsInBusiness()}+ years</dd></div>
+      <div><dt class="text-sm text-muted">Counties served</dt><dd class="text-3xl font-bold text-navy-900">{serviceArea.counties.length}</dd></div>
+    </dl>
+  </section>
+
+  <section class="section">
+    <div class="container-site">
+      <h2 class="text-3xl sm:text-4xl">How we work</h2>
+      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {values.map((v) => (
+          <li class="rounded-2xl border border-line p-6">
+            <h3 class="text-lg">{v.title}</h3>
+            <p class="mt-2 text-muted">{v.body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

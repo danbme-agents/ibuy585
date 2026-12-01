@@ -1,0 +1,102 @@
+---
+/** Case study page. Content: src/content/case-studies/<slug>.md. Only published studies are built (see lib/case-studies.ts). */
+import { render, getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import OfferForm from '../../components/OfferForm.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { company } from '../../data/company';
+import { getCaseStudies } from '../../lib/case-studies';
+
+export async function getStaticPaths() {
+  const all = await getCaseStudies();
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const isDraft = d.status !== 'published';
+const situation = d.situation ? (await getCollection('situations')).find((s) => s.id === d.situation) : undefined;
+const cityPage = (await getCollection('locations')).find((l) => l.data.name === d.city);
+
+const facts = [
+  { label: 'Location', value: `${d.city}, NY (${d.county} County)` },
+  ...(d.propertyType ? [{ label: 'Property', value: d.propertyType }] : []),
+  ...(situation ? [{ label: 'Situation', value: situation.data.label }] : []),
+  ...(d.closedDate ? [{ label: 'Closed', value: d.closedDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) }] : []),
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  author: { '@id': `${company.url}${company.founder.url}#founder` },
+  publisher: { '@id': `${company.url}/#organization` },
+  ...(d.closedDate ? { datePublished: d.closedDate.toISOString().slice(0, 10) } : {}),
+};
+---
+
+<Base title={d.seoTitle} description={d.description} noindex={isDraft} schema={isDraft ? [] : [articleSchema]}>
+  {isDraft && (
+    <div class="bg-amber-300 px-4 py-3 text-center font-semibold text-black">
+      DRAFT PREVIEW: not published. Needs: {[!d.closed && 'closing confirmed', !d.sellerPermission && 'seller permission', d.photos.length > 0 && !d.photoPermission && 'photo permission', !d.outcome && 'outcome'].filter(Boolean).join(', ')}
+    </div>
+  )}
+  <PageHeader
+    eyebrow={`Case study · ${d.city}, NY`}
+    title={d.title}
+    intro={d.summary}
+    crumbs={[{ label: 'Case Studies', href: '/case-studies/' }, { label: d.city }]}
+  />
+
+  <section class="section" id="get-offer">
+    <div class="container-site grid items-start gap-12 lg:grid-cols-[1fr_380px]">
+      <div class="min-w-0">
+        <dl class="grid gap-4 rounded-2xl bg-sand p-6 sm:grid-cols-2">
+          {facts.map((f) => (
+            <div><dt class="text-sm text-muted">{f.label}</dt><dd class="font-semibold text-navy-900">{f.value}</dd></div>
+          ))}
+          {d.condition.length > 0 && (
+            <div class="sm:col-span-2">
+              <dt class="text-sm text-muted">Condition</dt>
+              <dd class="mt-2 flex flex-wrap gap-2">
+                {d.condition.map((c) => <span class="rounded-full bg-white px-3 py-1 text-sm text-navy-900 ring-1 ring-line">{c}</span>)}
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        {d.photos.length > 0 && (
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+            {d.photos.map((p) => <li><img src={p.src} alt={p.alt} loading="lazy" class="aspect-[4/3] w-full rounded-xl object-cover" /></li>)}
+          </ul>
+        )}
+
+        <h2 class="mt-10 text-2xl sm:text-3xl">The story</h2>
+        <div class="article-body mt-4"><Content /></div>
+
+        {d.outcome && (
+          <>
+            <h2 class="mt-10 text-2xl sm:text-3xl">The outcome</h2>
+            <p class="mt-4 text-lg leading-relaxed">{d.outcome}</p>
+          </>
+        )}
+        {d.quote && (
+          <blockquote class="mt-8 rounded-2xl border-l-4 border-sky-500 bg-sky-50 p-6 text-lg text-navy-900 italic">“{d.quote}”</blockquote>
+        )}
+
+        <div class="mt-10 flex flex-wrap gap-3">
+          {situation && <a href={`/situations/${situation.id}/`} class="btn-outline">{situation.data.label}: how we help</a>}
+          {cityPage && <a href={`/locations/${cityPage.id}/`} class="btn-outline">We buy houses in {cityPage.data.name}</a>}
+        </div>
+      </div>
+      <aside class="lg:sticky lg:top-28">
+        <OfferForm id="case-study-offer" heading="Facing something similar?" />
+      </aside>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

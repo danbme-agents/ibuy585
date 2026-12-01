@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { company, offer } from '../data/company';
+---
+
+<Base title="Thank You | iBuy585" description="We received your request and will be in touch shortly." noindex>
+  <section class="section">
+    <div class="container-site max-w-2xl text-center">
+      <h1 class="text-3xl sm:text-4xl">Thanks! We received your request.</h1>
+      <p class="mt-4 text-lg text-muted">
+        A member of our local team will reach out {offer.offerTiming} to learn a little more about the property.
+        If you’d like to talk sooner, call us at
+        <a href={company.phone.href} class="font-semibold text-navy-700 underline" data-track="phone-click">{company.phone.display}</a>.
+      </p>
+      <!-- Phase 3: optional questions (condition, timeline, reason) go here. -->
+      <a href="/" class="btn-outline mt-8">Back to home</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { company } from '../data/company';
+import { faqs } from '../data/content';
+---
+
+<Base
+  title="FAQ | Selling Your House for Cash in Rochester NY"
+  description="Answers to common questions about selling your Rochester-area house for cash: offers, fees, closing timelines, repairs, tenants, foreclosure, and more."
+>
+  <PageHeader
+    title="Frequently asked questions"
+    intro="Straight answers about how selling your house to us works. Don’t see your question? Give us a call."
+    crumbs={[{ label: 'FAQ' }]}
+  />
+  <section class="section">
+    <div class="container-site max-w-3xl">
+      <FaqList faqs={faqs} schema />
+      <p class="mt-8 text-lg text-muted">
+        Still have questions? Call <a href={company.phone.href} class="font-semibold text-navy-700 underline" data-track="phone-click">{company.phone.display}</a>{company.email ? (<> or email <a href={`mailto:${company.email}`} class="font-semibold text-navy-700 underline">{company.email}</a></>) : ' or request your offer online'}.
+      </p>
+    </div>
+  </section>
+  <CtaBand />
+</Base>

@@ -1,0 +1,153 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileCtaBar from '../components/MobileCtaBar.astro';
+import { company, serviceArea, analytics } from '../data/company';
+
+interface Props {
+  /** Full <title>. Keep under ~60 characters. */
+  title: string;
+  /** Meta description. Keep between ~120 and 160 characters. */
+  description: string;
+  /** Exclude from search engines (funnel and utility pages). */
+  noindex?: boolean;
+  /** Extra JSON-LD objects for this page. */
+  schema?: Record<string, unknown>[];
+}
+
+const { title, description, noindex = false, schema = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${company.url}/#organization`,
+  name: company.brand,
+  legalName: company.legalName,
+  url: company.url,
+  logo: `${company.url}/images/logo.png`,
+  telephone: company.phone.e164,
+  ...(company.email ? { email: company.email } : {}),
+  foundingDate: String(company.foundedYear),
+  founder: { '@type': 'Person', '@id': `${company.url}${company.founder.url}#founder`, name: company.founder.name },
+  description: `Local cash home buyer in ${company.regionLong} since ${company.foundedYear}. We buy houses as-is in ${serviceArea.counties.join(', ')} counties.`,
+  sameAs: [company.googleBusinessProfileUrl, company.social.facebook, company.social.instagram].filter(Boolean),
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: company.phone.e164,
+    ...(company.email ? { email: company.email } : {}),
+    contactType: 'customer service',
+    areaServed: 'US-NY',
+    availableLanguage: 'English',
+  },
+  areaServed: serviceArea.counties.map((c) => ({
+    '@type': 'AdministrativeArea',
+    name: `${c} County, ${company.stateName}`,
+  })),
+};
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${company.url}/#website`,
+  name: company.brand,
+  url: company.url,
+  publisher: { '@id': `${company.url}/#organization` },
+};
+const isHome = Astro.url.pathname === '/';
+const jsonLd = [organization, ...(isHome ? [website] : []), ...schema];
+const ogImage = new URL('/images/og-default.jpg', company.url).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#1c1c1f" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+
+    <!--
+      Analytics (Google Analytics 4 + Google Ads). Loads only on the production domain.
+      window.osnTrack(event, params) is always defined, so page scripts can call it safely anywhere.
+    -->
+    <script is:inline define:vars={{ analytics, phoneDisplay: company.phone.display }}>
+      (function () {
+        var w = window, d = document;
+        var live = analytics.productionHosts.indexOf(location.hostname) !== -1;
+        w.dataLayer = w.dataLayer || [];
+        w.gtag = function () { w.dataLayer.push(arguments); };
+        w.osnTrack = function (name, params) {
+          params = params || {};
+          if (!live) {
+            if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') console.debug('[track]', name, params);
+            if (typeof params.event_callback === 'function') params.event_callback();
+            return;
+          }
+          w.gtag('event', name, params);
+          var label = name === 'generate_lead' ? analytics.adsLeadConversionLabel : name === 'phone_click' ? analytics.adsCallConversionLabel : '';
+          if (label) w.gtag('event', 'conversion', { send_to: analytics.googleAdsId + '/' + label });
+          var fbEvent = name === 'generate_lead' ? 'Lead' : (name === 'phone_click' || name === 'sms_click') ? 'Contact' : '';
+          if (fbEvent && w.fbq) w.fbq('track', fbEvent);
+        };
+        if (live) {
+          var s = d.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + analytics.ga4Ids[0];
+          d.head.appendChild(s);
+          w.gtag('js', new Date());
+          analytics.ga4Ids.forEach(function (id) { w.gtag('config', id); });
+          w.gtag('config', analytics.googleAdsId);
+          if (analytics.adsCallTrackingLabel) {
+            w.gtag('config', analytics.googleAdsId + '/' + analytics.adsCallTrackingLabel, { phone_conversion_number: phoneDisplay });
+          }
+          // Meta (Facebook) pixel
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(w,d,'script','https://connect.facebook.net/en_US/fbevents.js');
+          analytics.metaPixelIds.forEach(function (id) { w.fbq('init', id); });
+          w.fbq('track', 'PageView');
+        }
+        // Count taps on any phone link as a "phone_click" event.
+        d.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest && e.target.closest('a[href^="tel:"]');
+          if (a) w.osnTrack('phone_click', { page_path: location.pathname });
+          var t = e.target && e.target.closest && e.target.closest('a[href^="sms:"]');
+          if (t) w.osnTrack('sms_click', { page_path: location.pathname });
+        });
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col pb-16 md:pb-0">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">Skip to content</a>
+    <Header />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <MobileCtaBar />
+    <script>
+      import '../scripts/attribution';
+      import '../scripts/offer-cta';
+    </script>
+  </body>
+</html>

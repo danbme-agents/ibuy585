@@ -1,0 +1,24 @@
+# Every URL the old iBuy585 WordPress site served (from its sitemaps, 2026-12-01).
+# Each must return 200, or 301 to a page that returns 200. Lines ending in "gone" may 404.
+/
+/about-us/
+/blog-2/
+/cart/
+/cash-buyers-vs-traditional-selling-which-is-better-for-rochester-homeowners/
+/checkout/
+/contact/
+/downsizing-in-rochester-how-to-sell-your-house-quickly-and-stress-free/
+/how-to-sell-an-unwanted-rental-property-in-rochester-without-the-hassle/
+/how-to-sell-your-house-in-the-rochester-area-a-complete-guide/
+/my-account/
+/my-offer/
+/offer/
+/privacy-policy/
+/reviews/
+/selling-your-house-as-is-in-rochester-what-you-need-to-know/
+/shop/
+/thanks/
+/youtube-offer-2/
+/youtube-offer/
+/sitemap_index.xml
+/ppc

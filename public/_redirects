@@ -1,0 +1,35 @@
+# Redirects from old iBuy585 WordPress URLs (Cloudflare _redirects format: from  to  status).
+# Every old URL must keep working: see scripts/old-urls.txt and `npm run test:old-urls`.
+
+# Retired pages
+/offer/                    /my-offer/  301
+/offer                     /my-offer/  301
+/blog-2/                   /blog/      301
+/blog-2                    /blog/      301
+# YouTube ad landing pages (ads no longer running, Dan 2026-12-01)
+/youtube-offer/            /my-offer/  301
+/youtube-offer             /my-offer/  301
+/youtube-offer-2/          /my-offer/  301
+/youtube-offer-2           /my-offer/  301
+# Leftover online-store plugin pages
+/shop/                     /           301
+/shop                      /           301
+/cart/                     /           301
+/cart                      /           301
+/checkout/                 /           301
+/checkout                  /           301
+/my-account/               /           301
+/my-account                /           301
+# /ppc (Google Ads landing address, if used) is handled in worker/index.ts so gclid is kept.
+
+# WordPress system URLs
+/author/*                  /about-us/  301
+/category/*                /blog/      301
+/blog/page/*               /blog/      301
+/feed/                     /blog/      301
+/feed                      /blog/      301
+/sitemap_index.xml         /sitemap-index.xml  301
+/page-sitemap.xml          /sitemap-index.xml  301
+/post-sitemap.xml          /sitemap-index.xml  301
+/author-sitemap.xml        /sitemap-index.xml  301
+/wp-sitemap.xml            /sitemap-index.xml  301

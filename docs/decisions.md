@@ -1,0 +1,27 @@
+# Decisions and progress (iBuy585)
+
+## Progress
+- [x] Project created from the Orlando Sell Now build (2026-12-01).
+- [x] Facts, colors (logo black + red), tracking, REsimpli routing set.
+- [x] Core pages, 7 New York situation pages, 9 town pages, 5 migrated blog posts, redirects (22 old URLs pass).
+- [ ] GitHub repo danbme-agents/ibuy585 (Dan creating), Cloudflare Worker + preview, content sign-off, REsimpli test lead, launch.
+
+## Decided (Dan's answers in the rebuild plan, 2026-12-01)
+| Date | Decision |
+|---|---|
+| 2026-12-01 | Legal entity Paramount Communities LLC. Phone (585) 575-1008 everywhere (texts unconfirmed: Text buttons hidden until confirmed; set company.phone.smsHref). No public email. |
+| 2026-12-01 | Offer within 24 hours; close on the seller's timeline; no seller closing costs. Since 2016; 300+ completed deals. |
+| 2026-12-01 | Keep "one of the top buyers of properties in Western New York" (Dan's instruction; not independently verifiable — flagged to Dan). |
+| 2026-12-01 | Comparison figures: ~6% commissions, 60–90 days, 5–25 showings (same as Orlando); plus old-site figures approved as stated: ~2% seller closing costs, up to 15% of sales fall through. |
+| 2026-12-01 | Service area: Monroe, Ontario, Wayne counties. Town pages: Greece, Irondequoit, Gates, Henrietta, Brighton, Webster, Fairport (Perinton), Pittsford, Victor (Ontario County). |
+| 2026-12-01 | Other offer options, virtual walkthroughs, Leave Behind Program: same as Orlando. |
+| 2026-12-01 | Google Business Profile Place ID ChIJp_mDkO_N1okRI8C9ppcGidk (from the Elfsight widget f76b7c45-…-589486789ac0). Rating hidden until the daily updater fetches it (needs GOOGLE_PLACES_API_KEY in this repo). |
+| 2026-12-01 | REsimpli: campaign "ROC Website", market "Primary Market", pipeline Active Leads → New Leads (IDs in worker/resimpli.ts). |
+| 2026-12-01 | Tracking kept: GA4 G-GM3NWPPPQJ + G-VB8YQR88FT, Google Ads AW-16462490680 (lead label NZ6fCKiEhZMZELjY9qk9), Meta pixels 1052260556950847 + 2953270301510851. GTM-5C3JNR7S dropped (gtag loads the same tags directly). |
+| 2026-12-01 | No chat. YouTube landing pages redirect to /my-offer/ (no YouTube ads running). Store plugin pages redirect home. |
+
+## Open
+- Texts on (585) 575-1008? New founder photo (Dan sending; family photo used meanwhile). Rochester case studies (Dan sending).
+- Legal sections on situation pages cite NY statutes (nysenate.gov); attorney review recommended. Not stated because unverified: NY foreclosure settlement conference, Rochester Good Cause Eviction.
+- Migrated posts: figures to confirm (5–6% commission, 1.5–2% closing costs, 30–90 days to sell); "7 days" closing claims replaced with "on the date you choose".
+- WordPress Redirection plugin export (if installed on ibuy585.com).
