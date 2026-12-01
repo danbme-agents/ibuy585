@@ -4,7 +4,8 @@
 - [x] Project created from the Orlando Sell Now build (2026-12-01).
 - [x] Facts, colors (logo black + red), tracking, REsimpli routing set.
 - [x] Core pages, 7 New York situation pages, 9 town pages, 5 migrated blog posts, redirects (22 old URLs pass).
-- [ ] GitHub repo danbme-agents/ibuy585 (Dan creating), Cloudflare Worker + preview, content sign-off, REsimpli test lead, launch.
+- [x] GitHub repo danbme-agents/ibuy585; preview live at https://ibuy585.danbme.workers.dev (2026-12-01): 37 sitemap pages 200, 22 old URLs OK, noindex header.
+- [ ] RESIMPLI_API_KEY secret on the ibuy585 Worker, REsimpli test lead, content sign-off, launch.
 
 ## Decided (Dan's answers in the rebuild plan, 2026-12-01)
 | Date | Decision |

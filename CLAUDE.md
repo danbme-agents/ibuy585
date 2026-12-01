@@ -19,7 +19,7 @@ Replacing a WordPress site. Primary goal: qualified seller leads from organic se
 - `npm run verify` — type check, unit tests, build, content quality gate. Must pass before every commit.
 
 ## Rules
-- Keep trailing slashes and existing WordPress URLs (see URL map in `docs/assessment.md` §F).
+- Keep trailing slashes and existing WordPress URLs (full list in `scripts/old-urls.txt`).
 - Funnel pages (`/thanks/`, `/my-offer/`) are `noindex` and excluded from the sitemap. `/offer/` 301s to `/my-offer/`.
 - Old WordPress URLs: `public/_redirects` + `scripts/old-urls.txt`. Run `npm run preview` then `npm run test:old-urls` after any URL change.
 - Blog posts and guides live in `src/content/articles/`; the `path` field is the URL and must never change for migrated posts.
