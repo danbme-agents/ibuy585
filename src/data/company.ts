@@ -35,8 +35,8 @@ export const company = {
   phone: {
     display: '(585) 575-1008',
     href: 'tel:+15855751008',
-    /** null = calls only (no Text buttons). Set to 'sms:+15855751008' once Dan confirms texts. */
-    smsHref: null as string | null,
+    /** Number accepts texts (confirmed by Dan 2026-12-01). null = calls only (hides the Text buttons). */
+    smsHref: 'sms:+15855751008' as string | null,
     e164: '+15855751008',
   },
   /** No public email (Dan, 2026-12-01). */
@@ -103,7 +103,7 @@ export const serviceArea = {
   /** Confirmed by Dan 2026-12-01. */
   counties: ['Monroe', 'Ontario', 'Wayne'],
   cities: ['Rochester', 'Greece', 'Irondequoit', 'Gates', 'Henrietta', 'Brighton', 'Webster', 'Fairport', 'Pittsford', 'Victor'],
-  propertyTypes: ['Single-family homes', 'Condos', 'Townhomes'],
+  propertyTypes: ['Single-family homes', 'Two-family homes', 'Condos', 'Townhomes'],
   /** Example towns per county for the "Where we buy" section (we buy throughout each county). */
   citiesByCounty: [
     { county: 'Monroe', cities: ['Rochester', 'Greece', 'Irondequoit', 'Gates', 'Henrietta', 'Brighton', 'Webster', 'Fairport', 'Pittsford', 'Chili', 'Penfield'] },
