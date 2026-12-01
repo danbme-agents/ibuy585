@@ -7,7 +7,8 @@
 - [x] GitHub repo danbme-agents/ibuy585; preview live at https://ibuy585.danbme.workers.dev (2026-12-01): 37 sitemap pages 200, 22 old URLs OK, noindex header.
 - [x] RESIMPLI_API_KEY secret added; test lead "585 Test Ave" arrived in REsimpli (New Leads, Primary Market, Website) 2026-12-01.
 - [x] Content sign-off 2026-12-01 (Claude Docs "iBuy585 Content Sign-Off"): all approved; removed the "we'll show you comparable sales and repair costs" promise; property type "multi-family homes". Dan confirmed the NY RPL 265-a item.
-- [ ] Launch: ibuy585.com DNS from GoDaddy to Cloudflare, connect domain, www rule, live check.
+- [x] DNS moved to Cloudflare 2026-12-01 (registry NS dion/julissa.ns.cloudflare.com; registrar stays GoDaddy). Records copied: 5 Google MX, SPF simplified to `v=spf1 include:_spf.google.com ~all` (was a GoDaddy SPF helper), 2 google-site-verification, one other TXT; _domainconnect removed; A/www left DNS-only to GoDaddy hosting until launch.
+- [ ] Launch: connect domain to the ibuy585 Worker, www rule, live check (Dan's go-ahead).
 
 ## Decided (Dan's answers in the rebuild plan, 2026-12-01)
 | Date | Decision |
